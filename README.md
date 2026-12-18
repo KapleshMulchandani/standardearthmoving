@@ -98,5 +98,5 @@ src/
   styles/global.css  Tailwind v4 theme tokens and shared component classes
 scripts/
   prepare-assets.mjs Asset validation, logo copy and OG image generation
-public/              favicon, logo, og-image, robots.txt, _headers.
+public/              favicon, logo, og-image, robots.txt, _headers
 ```
