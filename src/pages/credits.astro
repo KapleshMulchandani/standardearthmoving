@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { brands } from '../lib/catalogue';
+import { photoCredits } from '../data/credits';
+import { company } from '../data/company';
+
+const brandsWithLogos = brands.filter((brand) => brand.logoSource);
+---
+
+<BaseLayout
+  title="Image & Logo Credits"
+  description="Credits and sources for the photography, brand logos and reference material used on the Standard Earthmoving Company website."
+>
+  <PageHero
+    eyebrow="Credits"
+    title="Image and logo credits"
+    description="Photography is openly licensed and used illustratively. Brand logos are the property of their respective owners and are used only to identify the brands and compatible parts we deal in."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Credits' }]}
+  />
+
+  <section class="bg-sand-50 py-14 lg:py-20">
+    <div class="container-site max-w-5xl">
+      <p class="eyebrow text-brand-dark">Photography</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] text-ink-950 sm:text-5xl">
+        Photo credits
+      </h2>
+      <p class="mt-4 max-w-3xl text-sm leading-relaxed text-ink-600">
+        The photographs below are illustrative only — they show general earthmoving machinery or engine
+        components and are not photographs of the exact parts supplied. Each photo comes from Wikimedia
+        Commons under the licence shown, and has been resized and recompressed for the web.
+      </p>
+
+      <ul class="mt-8 space-y-4">
+        {
+          photoCredits.map((credit) => (
+            <li class="card p-5 sm:p-6">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                <div>
+                  <h3 class="font-display text-xl font-semibold leading-snug text-ink-950">{credit.title}</h3>
+                  <p class="mt-1 text-sm text-ink-600">
+                    By {credit.author} &middot; {credit.license}
+                  </p>
+                  <p class="mt-1 text-xs uppercase tracking-wider text-ink-500">Used on: {credit.usedOn}</p>
+                </div>
+                <div class="flex shrink-0 flex-wrap gap-3 text-sm font-semibold">
+                  <a
+                    href={credit.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-ink-950 underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-brand-dark"
+                  >
+                    Source file
+                    <Icon name="arrow-up-right" class="h-4 w-4" />
+                  </a>
+                  {
+                    credit.licenseUrl && (
+                      <a
+                        href={credit.licenseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 text-ink-950 underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-brand-dark"
+                      >
+                        Licence
+                        <Icon name="arrow-up-right" class="h-4 w-4" />
+                      </a>
+                    )
+                  }
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-t border-sand-200 bg-sand-100 py-14 lg:py-20">
+    <div class="container-site max-w-5xl">
+      <p class="eyebrow text-brand-dark">Brand logos</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] text-ink-950 sm:text-5xl">
+        Logo sources
+      </h2>
+      <p class="mt-4 max-w-3xl text-sm leading-relaxed text-ink-600">
+        Logos are shown to identify the brands whose parts we deal in. Where a usable logo could be obtained
+        from the brand's own website or Wikimedia Commons it is used; otherwise the genuine logo supplied in
+        the company's own reference material is retained.
+      </p>
+
+      <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+        {
+          brandsWithLogos.map((brand) => (
+            <li class="flex items-start gap-3 rounded-sm border border-sand-200 bg-white p-4">
+              <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+                <Icon name="shield" class="h-4 w-4" />
+              </span>
+              <div>
+                <p class="font-semibold text-ink-950">{brand.name}</p>
+                {
+                  brand.logoSource?.url ? (
+                    <a
+                      href={brand.logoSource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="mt-0.5 inline-flex items-start gap-1 text-xs leading-relaxed text-ink-600 transition-colors hover:text-brand-dark"
+                    >
+                      {brand.logoSource.label}
+                      <Icon name="arrow-up-right" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    </a>
+                  ) : (
+                    <p class="mt-0.5 text-xs leading-relaxed text-ink-600">{brand.logoSource?.label}</p>
+                  )
+                }
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="mt-8 rounded-sm border border-sand-200 bg-white p-5 text-xs leading-relaxed text-ink-600">
+        All logos and trademarks on this website are the property of their respective owners. They are used
+        for informational purposes only to identify compatible parts. {company.name} is not affiliated with
+        or endorsed by these companies.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

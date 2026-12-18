@@ -1,0 +1,50 @@
+---
+import { Picture } from 'astro:assets';
+import type { Brand } from '../data/types';
+import { getImage } from '../lib/images';
+
+interface Props {
+  brand: Brand;
+  class?: string;
+  imgClass?: string;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+}
+
+const {
+  brand,
+  class: className = '',
+  imgClass = '',
+  loading = 'lazy',
+  sizes = '(min-width: 1024px) 240px, (min-width: 640px) 30vw, 45vw',
+} = Astro.props;
+
+const logo = getImage(brand.logo);
+---
+
+<div class:list={['flex items-center justify-center overflow-hidden', className]}>
+  {
+    logo ? (
+      <Picture
+        src={logo}
+        formats={['avif', 'webp']}
+        widths={[160, 320]}
+        sizes={sizes}
+        alt={`${brand.name} logo`}
+        loading={loading}
+        decoding="async"
+        class:list={['h-full w-full object-contain p-4', imgClass]}
+      />
+    ) : (
+      <span
+        class:list={[
+          'font-display text-3xl font-bold uppercase tracking-wide text-ink-700',
+          imgClass,
+        ]}
+        aria-label={`${brand.name}`}
+      >
+        {brand.name}
+      </span>
+    )
+  }
+</div>

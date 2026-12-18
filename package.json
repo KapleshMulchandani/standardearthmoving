@@ -1,0 +1,28 @@
+{
+  "name": "standard-earthmoving-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Corporate website and product catalogue for Standard Earthmoving Company.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "assets": "node scripts/prepare-assets.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^7.0.2"
+  }
+}

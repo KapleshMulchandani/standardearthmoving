@@ -1,0 +1,428 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProductImage from '../../components/ProductImage.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  getCategory,
+  getProductBrand,
+  getProductOrThrow,
+  getRelatedProducts,
+  products,
+} from '../../lib/catalogue';
+import {
+  mailUrl,
+  productEnquiryMessage,
+  productWhatsappUrl,
+  telUrl,
+} from '../../lib/whatsapp';
+import { company } from '../../data/company';
+import type { VerificationStatus } from '../../data/types';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { slug: product.slug },
+  }));
+}
+
+const { slug } = Astro.props;
+const product = getProductOrThrow(slug);
+const brand = getProductBrand(product);
+const category = getCategory(product.category);
+const related = getRelatedProducts(product, 3);
+const enquiryMessage = productEnquiryMessage(product);
+const hasPhoto = Boolean(product.image);
+const metaDescription =
+  product.description.length > 155 ? `${product.description.slice(0, 152).trimEnd()}...` : product.description;
+const canonical = new URL(`/products/${product.slug}/`, Astro.site ?? company.website).href;
+const pageTitle = brand
+  ? `${product.name} — ${brand.name} | Part No. on Enquiry`
+  : `${product.name} | Part No. on Enquiry`;
+
+const verificationInfo: Record<VerificationStatus, { label: string; text: string; badge: string }> = {
+  verified: {
+    label: 'Verified product',
+    text: 'Product details were confirmed against an official manufacturer or brand source. Part number, fitment and availability are still confirmed with you before every order.',
+    badge: 'border-wa/30 bg-wa/10 text-wa',
+  },
+  'reference-listed': {
+    label: 'Listed from company references',
+    text: 'This product is identified from Standard Earthmoving Company\'s supplied references (old website material and product photos). Exact part number, brand fitment and availability are confirmed on enquiry — nothing is published here as a confirmed part number.',
+    badge: 'border-brand/50 bg-brand-soft text-ink-900',
+  },
+  unverified: {
+    label: 'Unverified listing',
+    text: 'This listing is for enquiry only and has not yet been verified against an official source.',
+    badge: 'border-sand-300 bg-sand-100 text-ink-700',
+  },
+};
+const verification = verificationInfo[product.verification];
+
+const sourceKindLabel: Record<string, string> = {
+  'company-reference': 'Company reference',
+  'reference-image': 'Company reference image',
+  manufacturer: 'Manufacturer website',
+  'brand-official': 'Brand official website',
+  'industry-reference': 'Industry reference',
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    url: canonical,
+    category: category.name,
+    ...(brand
+      ? {
+          brand: { '@type': 'Brand', name: brand.name },
+          manufacturer: { '@type': 'Organization', name: brand.name },
+        }
+      : {}),
+    ...(product.partNumber ? { sku: product.partNumber, mpn: product.partNumber } : {}),
+    ...(product.compatibility.length > 0
+      ? { isAccessoryOrSparePartFor: product.compatibility.map((item) => ({ '@type': 'Product', name: item })) }
+      : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site ?? company.website).href },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: new URL('/products/', Astro.site ?? company.website).href },
+      { '@type': 'ListItem', position: 3, name: product.name, item: canonical },
+    ],
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={metaDescription} jsonLd={jsonLd}>
+  <div class="border-b border-sand-200 bg-sand-100">
+    <div class="container-site py-5">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Products', href: '/products' },
+          { label: product.name },
+        ]}
+      />
+    </div>
+  </div>
+
+  <section class="bg-sand-50 py-10 lg:py-14">
+    <div class="container-site">
+      <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <!-- Product visual -->
+        <div class="lg:col-span-6">
+          <div class="card relative overflow-hidden">
+            <span class="absolute left-4 top-4 z-10 rounded-sm bg-ink-950/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+              {category.name}
+            </span>
+            <ProductImage
+              product={product}
+              class="aspect-[4/3] w-full"
+              sizes="(min-width: 1024px) 600px, 92vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-ink-500">
+            {
+              hasPhoto
+                ? 'Representative product image — illustrative only, not necessarily the exact part supplied. '
+                : brand
+                  ? `${brand.name} brand logo shown. Product photography for this item is available on request — ask us on WhatsApp.`
+                  : 'Brand logo shown. Product photography for this item is available on request — ask us on WhatsApp.'
+            }
+            {hasPhoto && (
+              <a href="/credits" class="underline decoration-brand decoration-2 underline-offset-2 hover:text-ink-900">
+                Photo credit
+              </a>
+            )}
+          </p>
+        </div>
+
+        <!-- Product information -->
+        <div class="lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-wider">
+            {
+              brand && (
+                <>
+                  <a href={`/brands/${brand.id}`} class="text-ink-800 transition-colors hover:text-brand-dark">
+                    {brand.name}
+                  </a>
+                  <span class="text-ink-300" aria-hidden="true">/</span>
+                </>
+              )
+            }
+            <a href={`/products?category=${category.id}`} class="text-ink-500 transition-colors hover:text-ink-950">
+              {category.name}
+            </a>
+          </div>
+
+          <h1 class="mt-3 font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink-950 sm:text-5xl lg:text-6xl">
+            {product.name}
+          </h1>
+
+          <!-- Part number -->
+          <div class="mt-6 flex items-start gap-3 rounded-sm border border-sand-300 bg-white p-4">
+            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+              <Icon name="box" class="h-5 w-5" />
+            </span>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">Part number</p>
+              {
+                product.partNumber ? (
+                  <p class="mt-0.5 font-mono text-lg font-semibold text-ink-950">{product.partNumber}</p>
+                ) : (
+                  <p class="mt-0.5 text-base font-semibold text-ink-950">
+                    On enquiry
+                    <span class="block text-sm font-normal text-ink-600">
+                      We confirm the exact part number against your engine details before you order.
+                    </span>
+                  </p>
+                )
+              }
+            </div>
+          </div>
+
+          <p class="mt-6 text-base leading-relaxed text-ink-700">{product.description}</p>
+          {product.details && <p class="mt-4 text-base leading-relaxed text-ink-600">{product.details}</p>}
+
+          <!-- Enquiry actions -->
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a
+              href={productWhatsappUrl(product)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+            >
+              <Icon name="whatsapp" class="h-5 w-5" />
+              Enquire on WhatsApp
+            </a>
+            <a href={telUrl()} class="btn btn-dark">
+              <Icon name="phone" class="h-4 w-4" />
+              Call {company.phoneDisplay}
+            </a>
+            <a
+              href={mailUrl(`Enquiry: ${product.name}`, `${enquiryMessage}\n\nMy name:\nMy phone number:\nEngine / machine details:\n`)}
+              class="btn btn-outline"
+            >
+              <Icon name="mail" class="h-4 w-4" />
+              Email enquiry
+            </a>
+          </div>
+          <p class="mt-3 text-xs text-ink-500">
+            The WhatsApp message is prefilled with the product name and part number line. No online payment or
+            checkout — our team confirms availability and pricing directly.
+          </p>
+
+          <!-- Quick facts -->
+          <dl class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-sand-200 bg-sand-200 text-sm">
+            <div class="bg-white p-4">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Brand</dt>
+              <dd class="mt-1 font-medium text-ink-950">
+                {
+                  brand ? (
+                    <a href={`/brands/${brand.id}`} class="transition-colors hover:text-brand-dark">{brand.name}</a>
+                  ) : (
+                    'Confirmed on enquiry'
+                  )
+                }
+              </dd>
+            </div>
+            <div class="bg-white p-4">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Category</dt>
+              <dd class="mt-1 font-medium text-ink-950">
+                <a href={`/products?category=${category.id}`} class="transition-colors hover:text-brand-dark">
+                  {category.name}
+                </a>
+              </dd>
+            </div>
+            <div class="bg-white p-4">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Part number</dt>
+              <dd class="mt-1 font-mono font-medium text-ink-950">{product.partNumber ?? 'On enquiry'}</dd>
+            </div>
+            <div class="bg-white p-4">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Verification</dt>
+              <dd class="mt-1 font-medium text-ink-950">{verification.label}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Compatibility + brand / category -->
+      <div class="mt-12 grid gap-6 lg:grid-cols-12">
+        <section class="card p-6 sm:p-8 lg:col-span-7" aria-labelledby="compatibility-heading">
+          <p class="eyebrow text-brand-dark">Compatibility</p>
+          <h2 id="compatibility-heading" class="mt-2 font-display text-3xl font-semibold leading-tight text-ink-950">
+            {
+              product.compatibility.length > 0
+                ? 'Compatible engine series'
+                : 'Fitment confirmed on enquiry'
+            }
+          </h2>
+          {
+            product.compatibility.length > 0 ? (
+              <ul class="mt-5 flex flex-wrap gap-2" aria-label="Compatible engine series and models">
+                {product.compatibility.map((item) => (
+                  <li class="rounded-sm border border-sand-200 bg-sand-50 px-3 py-1.5 text-sm font-medium text-ink-800">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mt-4 text-sm leading-relaxed text-ink-600">
+                Compatibility is confirmed for each order so that the part matches your engine make, model
+                and specification.
+              </p>
+            )
+          }
+          {
+            product.compatibilityNote && (
+              <p class="mt-5 border-t border-sand-200 pt-4 text-sm leading-relaxed text-ink-600">
+                {product.compatibilityNote}
+              </p>
+            )
+          }
+          <div class="mt-6 rounded-sm bg-sand-100 p-4 text-sm leading-relaxed text-ink-700">
+            <span class="font-semibold text-ink-950">Not sure about fitment?</span> Send us your engine series,
+            serial number or machine model on WhatsApp and we will confirm before you order.
+          </div>
+        </section>
+
+        {
+          brand ? (
+            <section class="card p-6 sm:p-8 lg:col-span-5" aria-labelledby="brand-heading">
+              <p class="eyebrow text-brand-dark">Brand</p>
+              <h2 id="brand-heading" class="mt-2 font-display text-3xl font-semibold leading-tight text-ink-950">
+                About {brand.name}
+              </h2>
+              <p class="mt-4 text-sm leading-relaxed text-ink-600">{brand.summary}</p>
+              {
+                brand.engineSeries && brand.engineSeries.length > 0 && (
+                  <p class="mt-4 text-xs leading-relaxed text-ink-500">
+                    Engine series covered for {brand.name}: {brand.engineSeries.join(', ')}.
+                  </p>
+                )
+              }
+              <a
+                href={`/brands/${brand.id}`}
+                class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-950 transition-colors hover:text-brand-dark"
+              >
+                View all {brand.name} parts
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </a>
+            </section>
+          ) : (
+            <section class="card p-6 sm:p-8 lg:col-span-5" aria-labelledby="category-heading">
+              <p class="eyebrow text-brand-dark">Category</p>
+              <h2 id="category-heading" class="mt-2 font-display text-3xl font-semibold leading-tight text-ink-950">
+                {category.name}
+              </h2>
+              <p class="mt-4 text-sm leading-relaxed text-ink-600">{category.description}</p>
+              <a
+                href={`/products?category=${category.id}`}
+                class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-950 transition-colors hover:text-brand-dark"
+              >
+                Browse {category.name}
+                <Icon name="arrow-right" class="h-4 w-4" />
+              </a>
+            </section>
+          )
+        }
+      </div>
+
+      <!-- Sources & verification -->
+      <section class="card mt-6 p-6 sm:p-8" aria-labelledby="sources-heading">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p class="eyebrow text-brand-dark">Sources &amp; verification</p>
+            <h2 id="sources-heading" class="mt-2 font-display text-3xl font-semibold leading-tight text-ink-950">
+              How this listing was researched
+            </h2>
+          </div>
+          <span
+            class:list={[
+              'inline-flex shrink-0 items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-semibold uppercase tracking-wider',
+              verification.badge,
+            ]}
+          >
+            <Icon name="shield" class="h-4 w-4" />
+            {verification.label}
+          </span>
+        </div>
+        <p class="mt-4 max-w-3xl text-sm leading-relaxed text-ink-600">{verification.text}</p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {
+            product.sources.map((source) => (
+              <li class="rounded-sm border border-sand-200 bg-sand-50 p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-500">
+                  {sourceKindLabel[source.kind] ?? source.kind}
+                </p>
+                {
+                  source.url ? (
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="mt-1 inline-flex items-start gap-1.5 text-sm font-semibold text-ink-950 transition-colors hover:text-brand-dark"
+                    >
+                      <span>{source.label}</span>
+                      <Icon name="arrow-up-right" class="mt-0.5 h-4 w-4 shrink-0" />
+                    </a>
+                  ) : (
+                    <p class="mt-1 text-sm font-semibold text-ink-950">{source.label}</p>
+                  )
+                }
+                {source.reference && (
+                  <p class="mt-1.5 break-all font-mono text-[11px] leading-relaxed text-ink-500">
+                    {source.reference}
+                  </p>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-5 text-xs leading-relaxed text-ink-500">
+          We do not publish guessed part numbers, specifications or compatibility. Every enquiry is checked
+          against your engine series, serial number or machine details before a part is confirmed.
+        </p>
+      </section>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="border-t border-sand-200 bg-sand-100 py-14 lg:py-20" aria-labelledby="related-heading">
+        <div class="container-site">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="eyebrow text-brand-dark">You may also need</p>
+              <h2 id="related-heading" class="mt-2 font-display text-4xl font-semibold leading-tight text-ink-950 sm:text-5xl">
+                Related products
+              </h2>
+            </div>
+            <a href="/products" class="btn btn-outline shrink-0">
+              View all products
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </div>
+          <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => <ProductCard product={item} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand
+    title={`Need help with ${product.name}?`}
+    text="Share your engine series, serial number or machine model and we will confirm the exact part, availability and pricing."
+    showCatalogueLink={false}
+  />
+</BaseLayout>

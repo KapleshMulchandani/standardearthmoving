@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { company } from '../data/company';
+import { generalEnquiryUrl, telUrl } from '../lib/whatsapp';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${company.name}`,
+  url: `${company.website}/contact/`,
+  mainEntity: {
+    '@type': 'LocalBusiness',
+    name: company.name,
+    telephone: company.phoneRaw,
+    email: company.email,
+    url: company.website,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Shop No. 10, 1st Floor, Lifescapes Arihant (Hendre Building), Prathna Samaj, V.P. Road',
+      addressLocality: 'Girgaon, Mumbai',
+      addressRegion: 'Maharashtra',
+      postalCode: '400004',
+      addressCountry: 'IN',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title="Contact Us — Enquire About Earthmoving Machinery Parts"
+  description="Contact Standard Earthmoving Company, Girgaon, Mumbai. Call +91 93234 29447, email stdeartmovingco@yahoo.co.in or send your parts enquiry on WhatsApp."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Contact"
+    title="Get in touch"
+    description="Whether you are looking to upgrade your machinery or seeking expert advice, we are here to help. Share your requirement and our team will get back to you."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+  />
+
+  <section class="bg-sand-50 py-12 lg:py-16">
+    <div class="container-site">
+      <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <!-- Contact details -->
+        <div class="space-y-4 lg:col-span-5">
+          <article class="card flex gap-4 p-5 sm:p-6">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+              <Icon name="map-pin" class="h-5 w-5" />
+            </span>
+            <div>
+              <h2 class="font-display text-2xl font-semibold leading-tight text-ink-950">Visit us</h2>
+              <address class="mt-2 text-sm not-italic leading-relaxed text-ink-600">
+                {company.address.lines.map((line) => <span class="block">{line}</span>)}
+                <span class="block">{company.address.city} - {company.address.postalCode}, {company.address.country}</span>
+              </address>
+              <a
+                href={company.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-950 transition-colors hover:text-brand-dark"
+              >
+                Get directions
+                <Icon name="arrow-up-right" class="h-4 w-4" />
+              </a>
+            </div>
+          </article>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <article class="card flex gap-4 p-5 sm:p-6">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+                <Icon name="phone" class="h-5 w-5" />
+              </span>
+              <div class="min-w-0">
+                <h2 class="font-display text-2xl font-semibold leading-tight text-ink-950">Call us</h2>
+                <a
+                  href={telUrl()}
+                  class="mt-2 block break-words text-sm font-semibold text-ink-800 transition-colors hover:text-brand-dark"
+                >
+                  {company.phoneDisplay}
+                </a>
+                <p class="mt-1 text-xs text-ink-500">Speak to our team about your requirement.</p>
+              </div>
+            </article>
+
+            <article class="card flex gap-4 p-5 sm:p-6">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+                <Icon name="whatsapp" class="h-5 w-5" />
+              </span>
+              <div class="min-w-0">
+                <h2 class="font-display text-2xl font-semibold leading-tight text-ink-950">WhatsApp</h2>
+                <a
+                  href={generalEnquiryUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-800 transition-colors hover:text-brand-dark"
+                >
+                  Chat with our team
+                  <Icon name="arrow-up-right" class="h-4 w-4" />
+                </a>
+                <p class="mt-1 text-xs text-ink-500">Share product names, part numbers or photos.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="card flex gap-4 p-5 sm:p-6">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+              <Icon name="mail" class="h-5 w-5" />
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-display text-2xl font-semibold leading-tight text-ink-950">Email us</h2>
+              <a
+                href={`mailto:${company.email}`}
+                class="mt-2 block break-all text-sm font-semibold text-ink-800 transition-colors hover:text-brand-dark"
+              >
+                {company.email}
+              </a>
+              <p class="mt-1 text-xs text-ink-500">Send your enquiry with engine or machine details.</p>
+            </div>
+          </article>
+
+          <div class="rounded-sm border border-sand-300 bg-white p-5 text-sm leading-relaxed text-ink-600 sm:p-6">
+            <span class="font-semibold text-ink-950">Looking for a specific product?</span> Use the
+            catalogue to find the product page, then tap the WhatsApp enquiry button — the message is
+            prefilled with the product name and part number.
+            <a href="/products" class="mt-3 inline-flex items-center gap-1.5 font-semibold text-ink-950 transition-colors hover:text-brand-dark">
+              Browse the catalogue
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+
+        <!-- Enquiry form -->
+        <div class="lg:col-span-7">
+          <div class="card p-6 sm:p-8 lg:p-10">
+            <p class="eyebrow text-brand-dark">Send an enquiry</p>
+            <h2 class="mt-2 font-display text-3xl font-semibold leading-tight text-ink-950 sm:text-4xl">
+              Tell us what you need
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-ink-600">
+              Fill in the form and choose WhatsApp or email to send your enquiry. Nothing is stored on this
+              website — your message opens in WhatsApp or your email app, ready for you to send.
+            </p>
+
+            <form id="contact-form" class="mt-7 space-y-5" novalidate>
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="contact-name" class="mb-1.5 block text-sm font-medium text-ink-800">
+                    Name <span class="text-brand-dark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    class="field"
+                    placeholder="Your full name"
+                  />
+                </div>
+                <div>
+                  <label for="contact-phone" class="mb-1.5 block text-sm font-medium text-ink-800">
+                    Phone <span class="text-brand-dark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="contact-phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    autocomplete="tel"
+                    class="field"
+                    placeholder="Your phone number"
+                  />
+                </div>
+              </div>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="contact-email" class="mb-1.5 block text-sm font-medium text-ink-800">
+                    Email <span class="font-normal text-ink-400">(optional)</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    class="field"
+                    placeholder="you@example.com"
+                  />
+                </div>
+                <div>
+                  <label for="contact-product" class="mb-1.5 block text-sm font-medium text-ink-800">
+                    Product / part number <span class="font-normal text-ink-400">(optional)</span>
+                  </label>
+                  <input
+                    id="contact-product"
+                    name="product"
+                    type="text"
+                    class="field"
+                    placeholder="e.g. Komatsu S6D125 engine parts"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="contact-message" class="mb-1.5 block text-sm font-medium text-ink-800">
+                  Your enquiry <span class="text-brand-dark" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="5"
+                  required
+                  class="field resize-y"
+                  placeholder="Tell us your engine series, machine model and the parts you need."
+                ></textarea>
+              </div>
+
+              <p id="contact-error" class="hidden rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                Please fill in your name, phone number and enquiry before sending.
+              </p>
+
+              <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <button type="submit" class="btn btn-whatsapp">
+                  <Icon name="whatsapp" class="h-5 w-5" />
+                  Send on WhatsApp
+                </button>
+                <button type="button" id="contact-email-send" class="btn btn-outline">
+                  <Icon name="mail" class="h-4 w-4" />
+                  Send by email
+                </button>
+              </div>
+              <p class="text-xs text-ink-500">
+                By sending your enquiry you agree to be contacted about your requirement. This site does not
+                store or process payments.
+              </p>
+            </form>
+
+            <noscript>
+              <p class="mt-6 rounded-sm bg-sand-100 p-4 text-sm text-ink-700">
+                The enquiry form needs JavaScript to prepare your message. You can reach us directly on
+                <a href={telUrl()} class="font-semibold underline">{company.phoneDisplay}</a> or
+                <a href={`mailto:${company.email}`} class="font-semibold underline">{company.email}</a>.
+              </p>
+            </noscript>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ whatsappNumber: company.whatsappNumber, email: company.email, companyName: company.name }}>
+  const form = document.getElementById('contact-form');
+  const errorBox = document.getElementById('contact-error');
+  const emailButton = document.getElementById('contact-email-send');
+
+  if (form) {
+    const getValue = (id) => {
+      const field = document.getElementById(id);
+      return field ? field.value.trim() : '';
+    };
+
+    const buildMessage = () => {
+      const name = getValue('contact-name');
+      const phone = getValue('contact-phone');
+      const userEmail = getValue('contact-email');
+      const product = getValue('contact-product');
+      const message = getValue('contact-message');
+
+      const lines = [
+        `Hello ${companyName}, I have an enquiry.`,
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+      ];
+      if (userEmail) lines.push(`Email: ${userEmail}`);
+      if (product) lines.push(`Product / Part number: ${product}`);
+      lines.push(`Enquiry: ${message}`);
+      return lines.join('\n');
+    };
+
+    const validate = () => {
+      const valid = form.checkValidity();
+      if (errorBox) errorBox.classList.toggle('hidden', valid);
+      if (!valid) form.reportValidity();
+      return valid;
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!validate()) return;
+      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildMessage())}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    emailButton?.addEventListener('click', () => {
+      if (!validate()) return;
+      const subject = getValue('contact-product')
+        ? `Enquiry: ${getValue('contact-product')}`
+        : `Website enquiry from ${getValue('contact-name')}`;
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildMessage())}`;
+    });
+  }
+</script>

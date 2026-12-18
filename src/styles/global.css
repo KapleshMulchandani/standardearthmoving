@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Barlow Condensed", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Navy-blue ink neutrals */
+  --color-ink-50: #f2f5f9;
+  --color-ink-100: #e3e9f1;
+  --color-ink-200: #c5d1e0;
+  --color-ink-300: #9db0c9;
+  --color-ink-400: #6e86a4;
+  --color-ink-500: #4b6485;
+  --color-ink-600: #304c6e;
+  --color-ink-700: #1e3856;
+  --color-ink-800: #122843;
+  --color-ink-900: #0b1d33;
+  --color-ink-950: #071426;
+
+  /* Cool light surfaces */
+  --color-sand-50: #f7f9fc;
+  --color-sand-100: #eef3f8;
+  --color-sand-200: #dfe7f0;
+  --color-sand-300: #c7d4e3;
+
+  /* Industrial yellow accent
+     brand       — bright yellow on navy surfaces / button fills (dark text)
+     brand-dark  — deep gold for text, icons and links on light surfaces (AA contrast)
+     brand-hover — button hover fill
+     brand-soft  — pale yellow tint for icon tiles */
+  --color-brand: #f2b705;
+  --color-brand-dark: #8a6200;
+  --color-brand-hover: #d9a300;
+  --color-brand-soft: #fdf1c6;
+
+  /* Accessible WhatsApp green */
+  --color-wa: #0e7a3f;
+  --color-wa-dark: #0b6433;
+
+  --shadow-card: 0 1px 2px rgb(7 20 38 / 0.05), 0 8px 24px -12px rgb(7 20 38 / 0.16);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-sand-50 font-sans text-base leading-relaxed text-ink-700 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-semibold text-ink-950;
+    text-wrap: balance;
+  }
+
+  /* Astro's <Picture> renders a <picture> wrapper around the optimised <img>.
+     Removing its box lets sizing classes on the image resolve against the
+     component's own container. */
+  picture {
+    display: contents;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink-950);
+    outline-offset: 3px;
+  }
+
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Collapsible catalogue filters on small screens. Without JavaScript the
+   panel simply stays open so filtering remains usable. */
+@media (max-width: 1023px) {
+  .js #filter-panel.is-collapsed {
+    display: none;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em];
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-ink-950 hover:bg-brand-hover focus-visible:outline-ink-950;
+  }
+
+  .btn-dark {
+    @apply bg-ink-900 text-white hover:bg-ink-700 focus-visible:outline-ink-950;
+  }
+
+  .btn-outline-light {
+    @apply border border-white/35 bg-transparent text-white hover:border-white hover:bg-white/10 focus-visible:outline-white;
+  }
+
+  .btn-outline {
+    @apply border border-ink-300 bg-transparent text-ink-900 hover:border-ink-900 hover:bg-white focus-visible:outline-ink-950;
+  }
+
+  .btn-whatsapp {
+    @apply bg-wa text-white hover:bg-wa-dark focus-visible:outline-ink-950;
+  }
+
+  .field {
+    @apply block w-full rounded-sm border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-colors focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/10;
+  }
+
+  .card {
+    @apply rounded-sm border border-sand-200 bg-white shadow-card;
+  }
+
+  .link-underline {
+    @apply underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-ink-950 hover:decoration-ink-900;
+  }
+
+  .prose-copy p {
+    @apply mb-4 text-ink-600 last:mb-0;
+  }
+}

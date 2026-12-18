@@ -1,0 +1,138 @@
+---
+import { company, navigation } from '../data/company';
+import { getEngineBrands, categories } from '../lib/catalogue';
+import { generalEnquiryUrl, telUrl } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+const engineBrands = getEngineBrands();
+---
+
+<footer class="bg-ink-950 text-sand-200">
+  <div class="container-site py-14 lg:py-16">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
+      <!-- Brand -->
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-3" aria-label={`${company.name} — home`}>
+          <img
+            src="/images/sec-logo.svg"
+            alt=""
+            width="44"
+            height="40"
+            class="h-11 w-auto brightness-0 invert"
+          />
+          <span class="leading-none">
+            <span class="block font-display text-xl font-bold uppercase tracking-wide text-white">
+              Standard Earthmoving
+            </span>
+            <span class="mt-1 block font-display text-sm font-semibold uppercase tracking-[0.22em] text-sand-300">
+              Company
+            </span>
+          </span>
+        </a>
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-ink-300">
+          {company.description}
+        </p>
+        <a
+          href={generalEnquiryUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-whatsapp mt-6 px-4 py-2.5"
+        >
+          <Icon name="whatsapp" class="h-4 w-4" />
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <!-- Explore -->
+      <nav class="lg:col-span-2" aria-label="Footer">
+        <h2 class="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white">Explore</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {
+            navigation.map((item) => (
+              <li>
+                <a href={item.href} class="text-ink-300 transition-colors hover:text-brand">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- Catalogue -->
+      <div class="lg:col-span-3">
+        <h2 class="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white">Catalogue</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {
+            categories.map((category) => (
+              <li>
+                <a
+                  href={`/products?category=${category.id}`}
+                  class="text-ink-300 transition-colors hover:text-brand"
+                >
+                  {category.name}
+                </a>
+              </li>
+            ))
+          }
+          {
+            engineBrands.slice(0, 3).map((brand) => (
+              <li>
+                <a
+                  href={`/brands/${brand.id}`}
+                  class="text-ink-300 transition-colors hover:text-brand"
+                >
+                  {brand.name} parts
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div class="lg:col-span-3">
+        <h2 class="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white">Contact</h2>
+        <ul class="mt-4 space-y-4 text-sm">
+          <li class="flex gap-3">
+            <Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+            <address class="not-italic leading-relaxed text-ink-300">
+              {company.address.lines.map((line) => <span class="block">{line}</span>)}
+              <span class="block">{company.address.city} - {company.address.postalCode}, {company.address.country}</span>
+            </address>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+            <a href={telUrl()} class="text-ink-300 transition-colors hover:text-brand">
+              {company.phoneDisplay}
+            </a>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="mail" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+            <a href={`mailto:${company.email}`} class="break-all text-ink-300 transition-colors hover:text-brand">
+              {company.email}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 border-t border-white/10 pt-6">
+      <p class="text-xs leading-relaxed text-ink-400">
+        All logos and trademarks on this website are the property of their respective owners. They are
+        used for informational purposes only to identify compatible parts. Standard Earthmoving Company
+        is not affiliated with or endorsed by these companies.
+      </p>
+      <div class="mt-4 flex flex-col gap-2 text-xs text-ink-400 sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; {year} {company.name}. All rights reserved.</p>
+        <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>Girgaon, Mumbai, India</span>
+          <a href="/credits" class="underline decoration-brand/60 underline-offset-4 transition-colors hover:text-brand">
+            Image &amp; logo credits
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

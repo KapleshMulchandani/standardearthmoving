@@ -1,0 +1,99 @@
+---
+import type { Product } from '../data/types';
+import { getCategory, getProductBrand, getSearchText } from '../lib/catalogue';
+import { productWhatsappUrl } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+import ProductImage from './ProductImage.astro';
+
+interface Props {
+  product: Product;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { product, headingLevel = 'h3' } = Astro.props;
+const brand = getProductBrand(product);
+const category = getCategory(product.category);
+const Heading = headingLevel;
+const url = `/products/${product.slug}`;
+const searchText = getSearchText(product);
+const compatibilityPreview = product.compatibility.slice(0, 4).join(', ');
+const extraCompatibility = product.compatibility.length - 4;
+---
+
+<article
+  class="card group flex h-full flex-col overflow-hidden"
+  data-product-card
+  data-slug={product.slug}
+  data-brand={product.brand ?? ''}
+  data-category={product.category}
+  data-name={product.name}
+  data-part-number={product.partNumber ?? ''}
+  data-search={searchText}
+>
+  <a
+    href={url}
+    tabindex="-1"
+    aria-hidden="true"
+    class="block aspect-[4/3] overflow-hidden border-b border-sand-200 bg-white"
+  >
+    <ProductImage
+      product={product}
+      class="h-full w-full"
+      imgClass="transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+  </a>
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      {
+        brand && (
+          <>
+            <span class="font-semibold uppercase tracking-wider text-ink-700">{brand.name}</span>
+            <span class="text-ink-300" aria-hidden="true">&middot;</span>
+          </>
+        )
+      }
+      <span class="uppercase tracking-wider text-ink-500">{category.name}</span>
+    </div>
+
+    <Heading class="mt-2 font-display text-2xl font-semibold leading-tight text-ink-950">
+      <a href={url} class="transition-colors hover:text-brand-dark">{product.name}</a>
+    </Heading>
+
+    <p class="mt-2 text-xs text-ink-500">
+      <span class="font-semibold text-ink-600">Part no.:</span>{' '}
+      {product.partNumber ? <span class="font-mono text-ink-800">{product.partNumber}</span> : <span>On enquiry</span>}
+    </p>
+
+    <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-600">{product.description}</p>
+
+    {
+      product.compatibility.length > 0 && (
+        <p class="mt-3 text-xs leading-relaxed text-ink-500">
+          <span class="font-semibold text-ink-700">Fits:</span> {compatibilityPreview}
+          {extraCompatibility > 0 && <span> +{extraCompatibility} more</span>}
+        </p>
+      )
+    }
+
+    <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+      <a
+        href={url}
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-950 transition-colors hover:text-brand-dark"
+      >
+        View details
+        <Icon name="arrow-right" class="h-4 w-4" />
+      </a>
+      <a
+        href={productWhatsappUrl(product)}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-whatsapp px-3.5 py-2 text-xs"
+        aria-label={`Enquire about ${product.name} on WhatsApp`}
+      >
+        <Icon name="whatsapp" class="h-4 w-4" />
+        Enquire
+      </a>
+    </div>
+  </div>
+</article>

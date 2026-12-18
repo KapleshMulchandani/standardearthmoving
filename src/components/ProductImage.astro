@@ -1,0 +1,61 @@
+---
+import { Picture } from 'astro:assets';
+import type { Product } from '../data/types';
+import { getCategory, getProductBrand } from '../lib/catalogue';
+import { getImage } from '../lib/images';
+
+interface Props {
+  product: Product;
+  class?: string;
+  imgClass?: string;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+  product,
+  class: className = '',
+  imgClass = '',
+  loading = 'lazy',
+  sizes = '(min-width: 1024px) 360px, (min-width: 640px) 45vw, 92vw',
+  fetchpriority = 'auto',
+} = Astro.props;
+
+const brand = getProductBrand(product);
+const category = getCategory(product.category);
+const productPhoto = getImage(product.image);
+const image = productPhoto ?? getImage(brand?.logo);
+const isPhoto = Boolean(productPhoto);
+const alt = isPhoto
+  ? (product.imageAlt ?? `${product.name} — representative engine parts`)
+  : brand
+    ? `${brand.name} logo`
+    : product.name;
+---
+
+<div class:list={['flex items-center justify-center overflow-hidden bg-white', className]}>
+  {
+    image ? (
+      <Picture
+        src={image}
+        formats={['avif', 'webp']}
+        widths={isPhoto ? [320, 480, 640] : [200, 400]}
+        sizes={sizes}
+        alt={alt}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
+        class:list={[
+          'h-full w-full',
+          isPhoto ? 'object-cover' : 'object-contain p-6 sm:p-8',
+          imgClass,
+        ]}
+      />
+    ) : (
+      <span class="px-6 text-center font-display text-2xl font-semibold uppercase tracking-wide text-ink-600">
+        {brand?.name ?? category.name}
+      </span>
+    )
+  }
+</div>

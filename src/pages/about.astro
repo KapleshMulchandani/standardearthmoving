@@ -1,0 +1,298 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { company } from '../data/company';
+import {
+  getComponentBrands,
+  getEngineBrands,
+} from '../lib/catalogue';
+import { requireImage } from '../lib/images';
+import { generalEnquiryUrl, telUrl } from '../lib/whatsapp';
+
+const machineryImage = requireImage('excavator-loading.jpg');
+const kitImage = requireImage('engine-kit-6cyl.jpg');
+const engineBrands = getEngineBrands();
+const componentBrands = getComponentBrands();
+
+const reasons = [
+  {
+    icon: 'box',
+    title: 'Wide range of brands',
+    text: `Engine parts for ${engineBrands.map((brand) => brand.name).join(', ')}, plus component brands including ${componentBrands.map((brand) => brand.name).join(', ')}.`,
+  },
+  {
+    icon: 'shield',
+    title: 'Reliable parts',
+    text: 'We offer reliable parts to support maintenance and upgrades, maximising the performance and lifespan of your machinery.',
+  },
+  {
+    icon: 'chat',
+    title: 'Dedicated customer support',
+    text: 'Our team is dedicated to providing attentive service and support to keep your operations running seamlessly.',
+  },
+] as const;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${company.name}`,
+  description: company.description,
+  url: `${company.website}/about/`,
+  mainEntity: {
+    '@type': 'LocalBusiness',
+    name: company.name,
+    foundingDate: String(company.foundedYear),
+    telephone: company.phoneRaw,
+    email: company.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Shop No. 10, 1st Floor, Lifescapes Arihant (Hendre Building), Prathna Samaj, V.P. Road',
+      addressLocality: 'Girgaon, Mumbai',
+      addressRegion: 'Maharashtra',
+      postalCode: '400004',
+      addressCountry: 'IN',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title="About Us — Supplying Earthmoving Parts Since 1976"
+  description="Learn about Standard Earthmoving Company, Girgaon, Mumbai — supplying quality engine parts and machinery components for earthmoving and construction equipment since 1976."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="About us"
+    title="Supplying earthmoving parts since 1976"
+    description="Standard Earthmoving Company is a Mumbai-based supplier of machinery and engine parts for earthmoving and construction equipment."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+  />
+
+  <!-- Story -->
+  <section class="bg-sand-50 py-14 lg:py-20">
+    <div class="container-site grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-6">
+        <p class="eyebrow text-brand-dark">Our story</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] text-ink-950 sm:text-5xl">
+          Quality solutions for your construction equipment needs
+        </h2>
+        <div class="prose-copy mt-5">
+          <p>
+            Since our founding in {company.foundedYear}, Standard Earthmoving Company has specialised in
+            supplying high-quality machinery and equipment parts for earthmoving and construction projects.
+          </p>
+          <p>
+            With decades of experience, we have become a trusted partner for businesses seeking durable and
+            reliable components to keep their operations running smoothly. From engine parts for major
+            earthmoving engines to the component brands we deal, we help you find the right part for your
+            machine.
+          </p>
+          <p>
+            Our office is located at Girgaon, Mumbai, and we work with customers to confirm compatibility
+            and part numbers before every order — so you receive the part you actually need.
+          </p>
+        </div>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="/products" class="btn btn-primary">
+            Browse the catalogue
+            <Icon name="arrow-right" class="h-4 w-4" />
+          </a>
+          <a href="/contact" class="btn btn-outline">Contact us</a>
+        </div>
+      </div>
+      <div class="lg:col-span-6">
+        <Picture
+          src={machineryImage}
+          formats={['avif', 'webp']}
+          widths={[480, 768, 1200]}
+          sizes="(min-width: 1024px) 560px, 92vw"
+          alt="Excavator loading a dump truck at an earthmoving site"
+          loading="lazy"
+          decoding="async"
+          class="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose us -->
+  <section class="border-y border-sand-200 bg-sand-100 py-14 lg:py-20">
+    <div class="container-site">
+      <div class="max-w-2xl">
+        <p class="eyebrow text-brand-dark">Why choose us</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] text-ink-950 sm:text-5xl">
+          Parts and service you can rely on
+        </h2>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {
+          reasons.map((reason) => (
+            <article class="card p-6 sm:p-8">
+              <span class="flex h-12 w-12 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+                <Icon name={reason.icon} class="h-6 w-6" />
+              </span>
+              <h3 class="mt-5 font-display text-2xl font-semibold leading-tight text-ink-950">{reason.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-ink-600">{reason.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Engine coverage -->
+  <section class="bg-sand-50 py-14 lg:py-20">
+    <div class="container-site">
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-4">
+          <p class="eyebrow text-brand-dark">Engine coverage</p>
+          <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] text-ink-950 sm:text-5xl">
+            Engine series we cover
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-ink-600">
+            Our engine parts range covers the series below across Komatsu, Caterpillar, Cummins, Volvo and
+            Isuzu. Engine parts and individual components are available on enquiry.
+          </p>
+          <Picture
+            src={kitImage}
+            formats={['avif', 'webp']}
+            widths={[400, 640, 960]}
+            sizes="(min-width: 1024px) 380px, 92vw"
+            alt="Diesel engine piston with piston rings (illustrative)"
+            loading="lazy"
+            decoding="async"
+            class="mt-8 hidden aspect-[4/3] w-full rounded-sm object-cover shadow-card lg:block"
+          />
+        </div>
+        <div class="space-y-5 lg:col-span-8">
+          {
+            engineBrands.map((brand) => (
+              <article class="card grid gap-4 p-5 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center sm:p-6">
+                <a
+                  href={`/brands/${brand.id}`}
+                  class="flex h-24 items-center justify-center rounded-sm border border-sand-200 bg-white p-3"
+                  aria-label={`${brand.name} engine parts`}
+                >
+                  <BrandLogo brand={brand} class="h-full w-full" imgClass="p-1 sm:p-1" sizes="180px" />
+                </a>
+                <div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="font-display text-2xl font-semibold leading-tight text-ink-950">
+                      {brand.name} engine parts
+                    </h3>
+                    <a
+                      href={`/brands/${brand.id}`}
+                      class="text-sm font-semibold text-ink-950 underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-brand-dark"
+                    >
+                      View details
+                    </a>
+                  </div>
+                  <p class="mt-2 text-sm leading-relaxed text-ink-600">
+                    {(brand.engineSeries ?? []).join(', ')}
+                  </p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Component brands -->
+  <section class="bg-ink-900 py-14 text-white lg:py-20">
+    <div class="container-site">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <p class="eyebrow text-brand">Brands we deal</p>
+          <h2 class="mt-3 font-display text-4xl font-semibold leading-[1.05] text-white sm:text-5xl">
+            Component brands
+          </h2>
+        </div>
+        <a href="/brands" class="btn btn-outline-light shrink-0">
+          All brands
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+      <ul class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {
+          componentBrands.map((brand) => (
+            <li>
+              <a
+                href={`/brands/${brand.id}`}
+                class="block rounded-sm bg-white p-4 text-center transition-colors hover:bg-sand-100"
+              >
+                <BrandLogo brand={brand} class="h-20 w-full" imgClass="p-2 sm:p-2" sizes="(min-width: 1024px) 200px, 40vw" />
+                <span class="mt-2 block font-display text-lg font-semibold uppercase tracking-wide text-ink-900">
+                  {brand.name}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Visit us -->
+  <section class="bg-sand-50 py-14 lg:py-20">
+    <div class="container-site">
+      <div class="card grid overflow-hidden lg:grid-cols-12">
+        <div class="p-6 sm:p-8 lg:col-span-7 lg:p-10">
+          <p class="eyebrow text-brand-dark">Visit us</p>
+          <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-ink-950 sm:text-4xl">
+            Our Mumbai office
+          </h2>
+          <address class="mt-5 not-italic text-base leading-relaxed text-ink-700">
+            {company.address.lines.map((line) => <span class="block">{line}</span>)}
+            <span class="block">{company.address.city} - {company.address.postalCode}, {company.address.country}</span>
+          </address>
+          <div class="mt-6 flex flex-col gap-3 text-sm">
+            <a href={telUrl()} class="inline-flex items-center gap-2.5 font-medium text-ink-900 transition-colors hover:text-brand-dark">
+              <Icon name="phone" class="h-4 w-4 text-brand-dark" />
+              {company.phoneDisplay}
+            </a>
+            <a href={`mailto:${company.email}`} class="inline-flex items-center gap-2.5 font-medium text-ink-900 transition-colors hover:text-brand-dark">
+              <Icon name="mail" class="h-4 w-4 text-brand-dark" />
+              {company.email}
+            </a>
+          </div>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href={company.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              <Icon name="map-pin" class="h-4 w-4" />
+              Open in Google Maps
+            </a>
+            <a href="/contact" class="btn btn-dark">
+              Contact us
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+        <div class="flex flex-col justify-center bg-ink-950 p-6 text-white sm:p-8 lg:col-span-5 lg:p-10">
+          <p class="eyebrow text-brand">Have a part requirement?</p>
+          <p class="mt-3 font-display text-3xl font-semibold leading-tight text-white">
+            Send us your engine series, machine model or part number.
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-ink-200">
+            We will confirm the part, availability and pricing directly with you.
+          </p>
+          <a
+            href={generalEnquiryUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary mt-6 self-start"
+          >
+            <Icon name="whatsapp" class="h-4 w-4" />
+            Enquire on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

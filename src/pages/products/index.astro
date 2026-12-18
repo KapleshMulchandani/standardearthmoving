@@ -1,0 +1,342 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  countProductsByBrand,
+  countProductsByCategory,
+  getFilterBrands,
+  getFilterCategories,
+  products,
+} from '../../lib/catalogue';
+import { generalEnquiryUrl } from '../../lib/whatsapp';
+
+const filterBrands = getFilterBrands();
+const filterCategories = getFilterCategories();
+const total = products.length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Product Catalogue — Standard Earthmoving Company',
+  description:
+    'Browse engine parts for Komatsu, Caterpillar, Cummins, Volvo and Isuzu machinery.',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: total,
+    itemListElement: products.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: product.name,
+      url: `https://standardearthmoving.com/products/${product.slug}`,
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title="Product Catalogue — Engine Parts"
+  description="Search the Standard Earthmoving Company catalogue by product name and part number, and filter by brand and category. Engine parts for Komatsu, Caterpillar, Cummins, Volvo and Isuzu."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Product catalogue"
+    title="Find the part your machine needs"
+    description="Search by product name or part number, and filter by brand and category. Part numbers are confirmed against your engine details on enquiry — we never publish unverified numbers."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Products' }]}
+  />
+
+  <section class="py-10 lg:py-14">
+    <div class="container-site">
+      <div class="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <!-- Mobile filter toggle -->
+        <div class="mb-6 flex items-center justify-between gap-4 lg:hidden">
+          <button
+            id="filter-toggle"
+            type="button"
+            class="btn btn-outline"
+            aria-controls="filter-panel"
+            aria-expanded="false"
+          >
+            <Icon name="sliders" class="h-4 w-4" />
+            Search &amp; filters
+            <span
+              id="filter-count"
+              class="hidden min-w-5 rounded-full bg-ink-900 px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-white"
+            >
+              0
+            </span>
+          </button>
+          <p class="text-sm text-ink-500">
+            <span id="results-count-mobile">{total}</span> products
+          </p>
+        </div>
+
+        <!-- Filters -->
+        <aside
+          id="filter-panel"
+          class="is-collapsed mb-8 lg:sticky lg:top-28 lg:mb-0 lg:block"
+          aria-label="Catalogue filters"
+        >
+          <form id="catalogue-filters" class="card p-5" novalidate>
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="font-display text-xl font-semibold uppercase tracking-wide text-ink-950">Refine</h2>
+              <button
+                id="clear-filters"
+                type="button"
+                class="text-xs font-semibold text-ink-600 underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-ink-950"
+              >
+                Clear all
+              </button>
+            </div>
+
+            <!-- Search -->
+            <div class="mt-5">
+              <label for="catalogue-search" class="text-xs font-semibold uppercase tracking-wider text-ink-700">
+                Search
+              </label>
+              <div class="relative mt-2">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-400">
+                  <Icon name="search" class="h-4 w-4" />
+                </span>
+                <input
+                  id="catalogue-search"
+                  name="q"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Name or part number"
+                  class="field pl-9"
+                  aria-describedby="search-hint"
+                />
+              </div>
+              <p id="search-hint" class="mt-1.5 text-xs text-ink-500">
+                Search by product name and part number.
+              </p>
+            </div>
+
+            <!-- Brand filter -->
+            <fieldset class="mt-6 border-t border-sand-200 pt-5">
+              <legend class="text-xs font-semibold uppercase tracking-wider text-ink-700">Brand</legend>
+              <div class="mt-3 space-y-2.5">
+                {
+                  filterBrands.map((brand) => (
+                    <label class="flex cursor-pointer items-center justify-between gap-2 text-sm text-ink-700">
+                      <span class="flex items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          name="brand"
+                          value={brand.id}
+                          class="h-4 w-4 shrink-0 accent-ink-900"
+                        />
+                        {brand.name}
+                      </span>
+                      <span class="text-xs tabular-nums text-ink-400">{countProductsByBrand(brand.id)}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <!-- Category filter -->
+            <fieldset class="mt-6 border-t border-sand-200 pt-5">
+              <legend class="text-xs font-semibold uppercase tracking-wider text-ink-700">Category</legend>
+              <div class="mt-3 space-y-2.5">
+                {
+                  filterCategories.map((category) => (
+                    <label class="flex cursor-pointer items-center justify-between gap-2 text-sm text-ink-700">
+                      <span class="flex items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          name="category"
+                          value={category.id}
+                          class="h-4 w-4 shrink-0 accent-ink-900"
+                        />
+                        {category.name}
+                      </span>
+                      <span class="text-xs tabular-nums text-ink-400">{countProductsByCategory(category.id)}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <button id="apply-filters" type="button" class="btn btn-dark mt-6 w-full lg:hidden">
+              Show results
+            </button>
+          </form>
+        </aside>
+
+        <!-- Results -->
+        <div>
+          <div class="mb-5 hidden items-baseline justify-between gap-4 sm:flex">
+            <p id="results-count" class="text-sm text-ink-600" role="status" aria-live="polite">
+              Showing all {total} products
+            </p>
+            <p class="text-xs text-ink-500">Part numbers confirmed on enquiry</p>
+          </div>
+
+          <div id="product-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {products.map((product) => <ProductCard product={product} headingLevel="h2" />)}
+          </div>
+
+          <!-- Empty state -->
+          <div id="empty-state" hidden class="card px-6 py-14 text-center">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-sm bg-brand-soft text-ink-950">
+              <Icon name="search" class="h-6 w-6" />
+            </span>
+            <h2 class="mt-5 font-display text-3xl font-semibold text-ink-950">No products match your search</h2>
+            <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-600">
+              Try a different product name or part number, or clear a filter. We also source parts beyond
+              the online catalogue — send us your requirement and we will check availability.
+            </p>
+            <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <button id="empty-clear" type="button" class="btn btn-outline">Clear all filters</button>
+              <a
+                href={generalEnquiryUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-whatsapp"
+              >
+                <Icon name="whatsapp" class="h-4 w-4" />
+                Ask on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Can't find the part you need?"
+    text="Our online catalogue lists only the ranges and products we can verify. Send us your engine series, machine model or part number and our team will check availability for you."
+    showCatalogueLink={false}
+  />
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('catalogue-filters') as HTMLFormElement | null;
+  const grid = document.getElementById('product-grid');
+  const searchInput = document.getElementById('catalogue-search') as HTMLInputElement | null;
+  const emptyState = document.getElementById('empty-state');
+  const resultsCount = document.getElementById('results-count');
+  const resultsCountMobile = document.getElementById('results-count-mobile');
+  const emptyClear = document.getElementById('empty-clear');
+  const filterPanel = document.getElementById('filter-panel');
+  const filterToggle = document.getElementById('filter-toggle') as HTMLButtonElement | null;
+  const filterCount = document.getElementById('filter-count');
+  const applyFilters = document.getElementById('apply-filters');
+
+  if (form && grid && searchInput) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-product-card]'));
+    const brandBoxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="brand"]'));
+    const categoryBoxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="category"]'));
+    const clearButton = document.getElementById('clear-filters') as HTMLButtonElement | null;
+    const total = cards.length;
+
+    const getChecked = (boxes: HTMLInputElement[]) =>
+      boxes.filter((box) => box.checked).map((box) => box.value);
+
+    const readState = () => ({
+      q: searchInput.value.trim(),
+      brands: getChecked(brandBoxes),
+      categories: getChecked(categoryBoxes),
+    });
+
+    const syncUrl = (state: ReturnType<typeof readState>) => {
+      const params = new URLSearchParams();
+      if (state.q) params.set('q', state.q);
+      state.brands.forEach((brand) => params.append('brand', brand));
+      state.categories.forEach((category) => params.append('category', category));
+      const query = params.toString();
+      const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', nextUrl);
+    };
+
+    const applyFiltersToCards = (state: ReturnType<typeof readState>, updateUrl = true) => {
+      const query = state.q.toLowerCase();
+      let visible = 0;
+
+      for (const card of cards) {
+        const matchesBrand =
+          state.brands.length === 0 || state.brands.includes(card.dataset.brand ?? '');
+        const matchesCategory =
+          state.categories.length === 0 || state.categories.includes(card.dataset.category ?? '');
+        const matchesQuery = query === '' || (card.dataset.search ?? '').includes(query);
+        const matches = matchesBrand && matchesCategory && matchesQuery;
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      }
+
+      if (emptyState) emptyState.hidden = visible > 0;
+
+      const activeFilters = state.brands.length + state.categories.length + (state.q ? 1 : 0);
+      const label =
+        activeFilters === 0
+          ? `Showing all ${total} products`
+          : `Showing ${visible} of ${total} products`;
+      if (resultsCount) resultsCount.textContent = label;
+      if (resultsCountMobile) resultsCountMobile.textContent = String(visible);
+      if (filterCount) {
+        filterCount.textContent = String(activeFilters);
+        filterCount.classList.toggle('hidden', activeFilters === 0);
+      }
+      if (clearButton) clearButton.disabled = activeFilters === 0;
+      if (clearButton) clearButton.classList.toggle('opacity-40', activeFilters === 0);
+
+      if (updateUrl) syncUrl(state);
+    };
+
+    const resetFilters = () => {
+      searchInput.value = '';
+      brandBoxes.forEach((box) => (box.checked = false));
+      categoryBoxes.forEach((box) => (box.checked = false));
+      applyFiltersToCards(readState());
+    };
+
+    // Hydrate controls from the URL (?q=&brand=&category=).
+    const params = new URLSearchParams(window.location.search);
+    searchInput.value = params.get('q') ?? '';
+    const urlBrands = params.getAll('brand');
+    const urlCategories = params.getAll('category');
+    brandBoxes.forEach((box) => (box.checked = urlBrands.includes(box.value)));
+    categoryBoxes.forEach((box) => (box.checked = urlCategories.includes(box.value)));
+
+    let searchTimer: number | undefined;
+    searchInput.addEventListener('input', () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => applyFiltersToCards(readState()), 120);
+    });
+
+    brandBoxes.forEach((box) => box.addEventListener('change', () => applyFiltersToCards(readState())));
+    categoryBoxes.forEach((box) => box.addEventListener('change', () => applyFiltersToCards(readState())));
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    clearButton?.addEventListener('click', resetFilters);
+    emptyClear?.addEventListener('click', () => {
+      resetFilters();
+      searchInput.focus();
+    });
+
+    // Collapsible filter panel on mobile.
+    const setPanelOpen = (open: boolean) => {
+      filterPanel?.classList.toggle('is-collapsed', !open);
+      filterToggle?.setAttribute('aria-expanded', String(open));
+    };
+
+    filterToggle?.addEventListener('click', () => {
+      const isOpen = filterToggle.getAttribute('aria-expanded') === 'true';
+      setPanelOpen(!isOpen);
+    });
+
+    applyFilters?.addEventListener('click', () => {
+      setPanelOpen(false);
+      resultsCount?.scrollIntoView({ block: 'nearest' });
+    });
+
+    applyFiltersToCards(readState(), false);
+  }
+</script>

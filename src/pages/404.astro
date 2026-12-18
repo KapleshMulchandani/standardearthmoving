@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { generalEnquiryUrl } from '../lib/whatsapp';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you are looking for could not be found. Browse the Standard Earthmoving Company product catalogue or contact our team."
+  noindex
+>
+  <section class="bg-sand-50 py-20 lg:py-28">
+    <div class="container-site max-w-2xl text-center">
+      <p class="font-display text-7xl font-bold leading-none text-brand-dark sm:text-8xl">404</p>
+      <h1 class="mt-4 font-display text-4xl font-bold uppercase leading-tight text-ink-950 sm:text-5xl">
+        Page not found
+      </h1>
+      <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-600">
+        The page you are looking for doesn't exist or may have moved. Try the product catalogue, or send us
+        your requirement and we will point you to the right part.
+      </p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/products" class="btn btn-primary">
+          Browse the catalogue
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a href="/" class="btn btn-outline">Back to home</a>
+        <a href={generalEnquiryUrl()} target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+          <Icon name="whatsapp" class="h-4 w-4" />
+          WhatsApp us
+        </a>
+      </div>
+      <div class="mt-12 border-t border-sand-200 pt-8 text-left">
+        <p class="text-center text-xs font-semibold uppercase tracking-wider text-ink-500">Popular pages</p>
+        <ul class="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-ink-800">
+          <li><a href="/products" class="hover:text-brand-dark">Product catalogue</a></li>
+          <li><a href="/brands" class="hover:text-brand-dark">Brands we deal</a></li>
+          <li><a href="/about" class="hover:text-brand-dark">About us</a></li>
+          <li><a href="/contact" class="hover:text-brand-dark">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
